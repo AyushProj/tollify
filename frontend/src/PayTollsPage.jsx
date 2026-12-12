@@ -835,6 +835,18 @@ export default function PayTollsPage({
           />
         </Field>
 
+        <div className="pt-note pt-note--warn pt-demo-note" role="note">
+          <h3>Demo checkout - no real money is charged.</h3>
+          <p>Use one of these test cards:</p>
+          <ul>
+            <li>4242 4242 4242 4242 (Visa) - payment approved</li>
+            <li>5555 5555 5555 4444 (Mastercard) - payment approved</li>
+            <li>3782 822463 10005 (Amex, 4-digit security code) - payment approved</li>
+            <li>4000 0000 0000 0002 - payment always declined (to see the failure screen)</li>
+          </ul>
+          <p>Use any future expiry date (for example 12/30), any 3-digit security code, and any ZIP code. Other made-up numbers will be rejected.</p>
+        </div>
+
         <Field id="pt-card-number" label="Card number" hint={brand} error={cardErrors.number}>
           <input
             {...inputProps('pt-card-number', cardErrors.number)}

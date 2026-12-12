@@ -451,6 +451,23 @@
   color: var(--pt-amber-ink);
 }
 
+.pt-demo-note {
+  margin: 0;
+}
+
+.pt-demo-note h3 {
+  font-size: 0.95rem;
+}
+
+.pt-demo-note p {
+  margin: 0.35rem 0 0;
+}
+
+.pt-demo-note ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+
 .pt-banner {
   margin: 0.8rem 0;
   padding: 0.7rem 0.85rem;
