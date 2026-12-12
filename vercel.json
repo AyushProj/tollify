@@ -9,7 +9,8 @@
       ]
     },
     "backend": {
-      "root": "backend/"
+      "root": "backend/",
+      "entrypoint": "tollify_backend.wsgi:application"
     }
   },
   "rewrites": [
