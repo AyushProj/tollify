@@ -14,14 +14,15 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core import signing
 from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect
 from django.utils.encoding import force_str
+from django.utils.html import escape
 from django.utils.http import urlsafe_base64_decode
 from django.views.decorators.cache import never_cache
-from django.views.decorators.csrf import csrf_protect
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.csrf import csrf_exempt, csrf_protect
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from django.shortcuts import get_object_or_404
 
 from rest_framework.decorators import action
@@ -196,20 +197,49 @@ class RegisterView(generics.CreateAPIView):
 
 
 @never_cache
-@require_GET
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
 def verify_email(request):
-    """Opened from the link in the verification email. Activates the account,
-    then redirects back to the React app."""
+    """Show a confirmation page for GET and activate the account on POST."""
     User = get_user_model()
+    token = (request.GET if request.method == "GET" else request.POST).get("token", "")
     try:
         data = signing.loads(
-            request.GET.get("token", ""),
+            token,
             salt=EMAIL_VERIFY_SALT,
             max_age=EMAIL_VERIFY_MAX_AGE,
         )
         user = User.objects.get(pk=data["uid"])
     except (signing.BadSignature, User.DoesNotExist, KeyError, TypeError):
         return redirect(f"{settings.FRONTEND_URL}/?verified=0")
+
+    if request.method == "GET":
+        return HttpResponse(
+            f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirm your Tollify email</title>
+  <style>
+    body {{ margin: 0; padding: 2rem; color: #1a1d1f; background: #f6f4ee; font: 16px/1.5 Arial, sans-serif; }}
+    main {{ max-width: 30rem; margin: 4rem auto; padding: 2rem; background: #fff; border: 1px solid #eae7de; border-radius: 12px; text-align: center; }}
+    button {{ padding: 0.75rem 1rem; border: 0; border-radius: 8px; color: #fff; background: #1f6f54; font: inherit; font-weight: 700; cursor: pointer; }}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Confirm your Tollify email</h1>
+    <p>Press the button to finish creating your account.</p>
+    <form method="post" action="{escape(request.path)}">
+      <input type="hidden" name="token" value="{escape(token)}">
+      <button type="submit">Confirm my email</button>
+    </form>
+  </main>
+</body>
+</html>""",
+            content_type="text/html; charset=utf-8",
+        )
 
     if not user.is_active:
         user.is_active = True
